@@ -3,495 +3,245 @@
 <html lang="bs">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JS3100E - Evidencija radnika</title>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moj YouTube Player</title>
+
 <style>
-*{box-sizing:border-box}
-body{font-family:Arial;background:#f1f4f8;margin:0;color:#203047}
-header{background:#173b63;color:white;padding:22px}
-main{max-width:1100px;margin:25px auto;padding:0 15px}
-section{background:white;padding:20px;margin-bottom:18px;border-radius:12px;box-shadow:0 2px 8px #0001}
-h1{margin:0;font-size:24px}h2{font-size:19px;margin-top:0}
-button,.upload{background:#205d91;color:white;border:0;padding:11px 16px;border-radius:7px;cursor:pointer;display:inline-block;margin:4px}
-.secondary{background:#e5edf5;color:#173b63}
-input,select,textarea{width:100%;padding:10px;border:1px solid #ccd5df;border-radius:6px;margin:5px 0 12px}
-label{font-weight:bold;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:10px;border-bottom:1px solid #ddd}
-th{background:#edf2f7}
-.tablewrap{overflow:auto}
-.status{padding:12px;background:#eaf3fc;border-radius:7px;margin-top:12px}
-.small{font-size:12px;color:#687789}
-@media(max-width:650px){.grid{grid-template-columns:1fr}}
-@media print{header, .no-print{display:none!important}body{background:white}section{box-shadow:none;border:1px solid #ddd}}
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0f0f0f;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #181818;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    color: red;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.search {
+    display: flex;
+    flex: 1;
+    min-width: 230px;
+}
+
+input {
+    flex: 1;
+    padding: 13px;
+    background: #222;
+    border: 1px solid #444;
+    color: white;
+    border-radius: 20px 0 0 20px;
+    outline: none;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    cursor: pointer;
+    background: #ff0033;
+    color: white;
+    border-radius: 0 20px 20px 0;
+}
+
+main {
+    padding: 20px;
+    max-width: 1300px;
+    margin: auto;
+}
+
+.player {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: black;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+h2 {
+    margin-top: 25px;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.video {
+    background: #202020;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.video:hover {
+    transform: scale(1.02);
+}
+
+.video img {
+    width: 100%;
+    display: block;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.video h3 {
+    padding: 0 12px;
+    font-size: 15px;
+}
+
+.video p {
+    padding: 0 12px 10px;
+    color: #aaa;
+    font-size: 12px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>JS3100E – Evidencija radnika</h1>
-<p>Lokalni program za evidenciju prijava osiguranja</p>
+    <div class="logo">▶ MY TUBE</div>
+
+    <div class="search">
+        <input
+            id="searchInput"
+            placeholder="Pretraži YouTube..."
+            onkeydown="if(event.key==='Enter') searchVideos()"
+        >
+        <button onclick="searchVideos()">Traži</button>
+    </div>
 </header>
 
 <main>
 
-<section class="no-print">
-<h2>1. Učitavanje Excel baze radnika</h2>
-<p class="small">Sheet1 sadrži radnike, a Sheet2 evidenciju prijava i izmjena.</p>
-<input type="file" id="excelFile" accept=".xlsx,.xls">
-<button onclick="downloadTemplate()" class="secondary">Preuzmi Excel predložak</button>
-<button onclick="downloadExcel()" id="exportBtn" disabled>Preuzmi ažurirani Excel</button>
-<div id="status" class="status">Učitaj Excel datoteku sa računara.</div>
-</section>
+    <h2>▶ Video player</h2>
 
-<section class="no-print">
-<h2>2. Pretraga radnika</h2>
-<input id="search" placeholder="Ime, prezime ili JMBG..." oninput="showWorkers()">
-<div class="tablewrap">
-<table>
-<thead><tr><th>Ime i prezime</th><th>JMBG</th><th>Adresa</th><th></th></tr></thead>
-<tbody id="workers"></tbody>
-</table>
-</div>
- <div class="no-print">
-  <button type="button" onclick="moveWorker(-1)" id="prevWorker">
-    ◀ Prethodni radnik
-  </button>
+    <div class="player">
+        <iframe
+            id="player"
+            src=""
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+        </iframe>
+    </div>
 
-  <button type="button" onclick="moveWorker(1)" id="nextWorker">
-    Sljedeći radnik ▶
-  </button>
+    <h2>Rezultati pretrage</h2>
 
-  <span id="workerPosition"></span>
-</div>
-</section>
-
-<section>
-<h2>3. Podaci za JS3100E</h2>
-<div class="grid">
-<div><label>Ime</label><input id="ime"></div>
-<div><label>Prezime</label><input id="prezime"></div>
-<div><label>JMBG</label><input id="jmbg"></div>
-<div><label>Adresa</label><input id="adresa"></div>
-<div><label>Općina</label><input id="opcina"></div>
-<div><label>Telefon</label><input id="telefon"></div>
-<div><label>Vrsta prijave</label>
-<select id="vrsta">
-<option>Prijava</option><option>Promjena</option><option>Odjava</option>
-</select></div>
-<div><label>Osnov osiguranja</label><input id="osnov"></div>
-<div><label>Datum početka</label><input type="date" id="datumP"></div>
-<div><label>Datum prestanka</label><input type="date" id="datumK"></div>
-<div><label>Radno vrijeme</label><input id="radno"></div>
-<div><label>Stručna sprema</label><input id="sprema"></div>
-<div><label>Naziv obveznika</label><input id="naziv"></div>
-<div><label>JIB obveznika</label><input id="jib"></div>
-<div><label>Adresa obveznika</label><input id="adresaOb"></div>
-</div>
-<label>Napomena</label>
-<textarea id="napomena"></textarea>
-<div class="no-print">
-<button type="button" onclick="saveRecord()">Sačuvaj u Sheet2</button>
-
-<button type="button" onclick="clearForm()" class="secondary">
-  Očisti obrazac
-</button>
-
-<button type="button" onclick="window.print()" class="secondary">
-  Štampaj ovu stranicu
-</button>
-
-<button type="button"
- onclick="window.open('./OBRAZAC_JS3100_IZVJESTAJ.html','_blank')">
-  Otvori obrazac za štampanje
-</button>
-</div>
-<p id="formStatus" class="small"></p>
-</section>
-
-<section class="no-print">
-<h2>4. Evidencija prijava – Sheet2</h2>
-<div class="tablewrap">
-<table>
-<thead><tr><th>Datum unosa</th><th>Vrsta</th><th>Radnik</th><th>JMBG</th><th>Datum početka</th><th>Obveznik</th></tr></thead>
-<tbody id="records"></tbody>
-</table>
-</div>
-</section>
-
-<section class="no-print">
-<h2>Važno</h2>
-<p class="small">Nakon svakog unosa preuzmi ažurirani Excel i sačuvaj ga. Sljedeći put učitaj tu ažuriranu datoteku. Nemoj koristiti stvarne lične podatke na javnom računaru. Ova verzija je radni prototip, a ne službeni elektronski obrazac PU FBiH.</p>
-</section>
+    <div class="results" id="results"></div>
 
 </main>
 
 <script>
 
-let workbook = null;
-let workers = [];
-let records = [];
+// UNESI SVOJ YOUTUBE API KLJUČ
+const API_KEY = "OVDJE_UNESI_API_KLJUC";
 
-let filteredWorkerIndexes = [];
-let currentWorkerPosition = -1;
-let lastFormSnapshot = null;
+async function searchVideos() {
 
-const fields = [
-  'ime','prezime','jmbg','adresa','opcina','telefon',
-  'vrsta','osnov','datumP','datumK','radno','sprema',
-  'naziv','jib','adresaOb','napomena'
-];
+    const query = document
+        .getElementById("searchInput")
+        .value.trim();
 
-const RECORD_HEADERS = [
-  'Datum unosa','Vrsta prijave','Ime','Prezime','JMBG',
-  'Adresa','Općina','Telefon','Osnov osiguranja',
-  'Datum početka','Datum prestanka','Radno vrijeme',
-  'Stručna sprema','Naziv obveznika','JIB',
-  'Adresa obveznika','Napomena'
-];
+    if (!query) return;
 
-function norm(x) {
-  return String(x ?? '')
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g,'')
-    .replace(/đ/g,'d')
-    .replace(/[\s_-]/g,'');
-}
+    const results = document.getElementById("results");
 
-function getValue(row,names) {
-  for (const key of Object.keys(row)) {
-    if (names.includes(norm(key))) return row[key] ?? '';
-  }
-  return '';
-}
+    results.innerHTML = "Pretražujem YouTube...";
 
-function safe(x) {
-  return String(x ?? '').replace(/[&<>"']/g,c=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;',
-    '"':'&quot;',"'":'&#39;'
-  }[c]));
-}
+    try {
 
-function formSnapshot() {
-  return JSON.stringify(
-    fields.map(f => document.getElementById(f).value)
-  );
-}
+        const url =
+        `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=24&q=${encodeURIComponent(query)}&key=${API_KEY}`;
 
-function updateSnapshot() {
-  lastFormSnapshot = formSnapshot();
-}
+        const response = await fetch(url);
 
-function autoSaveCurrent() {
-  if (lastFormSnapshot === null) {
-    updateSnapshot();
-    return;
-  }
+        const data = await response.json();
 
-  if (formSnapshot() === lastFormSnapshot) return;
+        if (!response.ok) {
+            throw new Error(data.error?.message || "Greška pri pretrazi");
+        }
 
-  const ime = document.getElementById('ime').value.trim();
-  const prezime = document.getElementById('prezime').value.trim();
-  const jmbg = document.getElementById('jmbg').value.trim();
+        results.innerHTML = "";
 
-  if (!ime && !prezime && !jmbg) return;
+        data.items.forEach(video => {
 
-  saveRecord(true);
-}
+            const videoId = video.id.videoId;
+            const title = video.snippet.title;
+            const channel = video.snippet.channelTitle;
+            const thumbnail = video.snippet.thumbnails.high.url;
 
-document.getElementById('excelFile').addEventListener('change', async function(e) {
-  const file = e.target.files[0];
-  if (!file) return;
+            const card = document.createElement("div");
 
-  try {
-    const data = await file.arrayBuffer();
-    workbook = XLSX.read(data,{type:'array'});
+            card.className = "video";
 
-    const sheet = workbook.Sheets['Sheet1'] ||
-      workbook.Sheets[workbook.SheetNames[0]];
+            const img = document.createElement("img");
+            img.src = thumbnail;
+            img.alt = title;
 
-    const rows = XLSX.utils.sheet_to_json(sheet,{defval:''});
+            const heading = document.createElement("h3");
+            heading.textContent = title;
 
-    workers = rows.map(r=>({
-      ime:getValue(r,['ime']),
-      prezime:getValue(r,['prezime']),
-      jmbg:String(getValue(r,['jmbg','jbg','jedinstvenimaticnibroj'])),
-      adresa:getValue(r,['adresa','ulica']),
-      opcina:getValue(r,['opcina','opstina']),
-      telefon:getValue(r,['telefon','mobitel'])
-    })).filter(w=>w.ime||w.prezime||w.jmbg);
+            const author = document.createElement("p");
+            author.textContent = channel;
 
-    if (!workbook.Sheets['Sheet2']) {
-      workbook.Sheets['Sheet2'] =
-        XLSX.utils.aoa_to_sheet([RECORD_HEADERS]);
-      workbook.SheetNames.push('Sheet2');
+            card.append(img, heading, author);
+
+            card.onclick = () => playVideo(videoId);
+
+            results.appendChild(card);
+
+        });
+
+        if (data.items.length === 0) {
+            results.textContent = "Nema pronađenih videozapisa.";
+        }
+
+    } catch (error) {
+
+        results.textContent = "Greška: " + error.message;
+
     }
-
-    const oldRows = XLSX.utils.sheet_to_json(
-      workbook.Sheets['Sheet2'],
-      {header:1,defval:''}
-    );
-
-    records = oldRows.slice(1).filter(row =>
-      row.some(value => value !== '')
-    );
-
-    document.getElementById('exportBtn').disabled = false;
-
-    document.getElementById('search').value = '';
-    showWorkers();
-    showRecords();
-    clearFormWithoutSave();
-
-    document.getElementById('status').textContent =
-      'Učitano radnika: '+workers.length;
-
-  } catch(err) {
-    alert('Greška pri učitavanju: '+err.message);
-  }
-});
-
-function showWorkers() {
-  const q = document.getElementById('search').value
-    .toLowerCase().trim();
-
-  filteredWorkerIndexes = workers
-    .map((w,i)=>i)
-    .filter(i=>{
-      const w = workers[i];
-      return (
-        (w.ime+' '+w.prezime+' '+w.jmbg+' '+w.adresa)
-        .toLowerCase().includes(q)
-      );
-    }).slice(0,300);
-
-  currentWorkerPosition = -1;
-
-  document.getElementById('workers').innerHTML =
-    filteredWorkerIndexes.map(i=>{
-      const w = workers[i];
-
-      return `
-        <tr>
-          <td>${safe(w.ime)} ${safe(w.prezime)}</td>
-          <td>${safe(w.jmbg)}</td>
-          <td>${safe(w.adresa)}</td>
-          <td>
-            <button type="button" onclick="selectWorker(${i})">
-              Odaberi
-            </button>
-            <button type="button" style="background:#16834a" onclick="printWorker(${i})">
-              Štampaj obrazac
-            </button>
-          </td>
-        </tr>
-      `;
-    }).join('');
-
-  if (filteredWorkerIndexes.length === 0) {
-    document.getElementById('workers').innerHTML =
-      '<tr><td colspan="4">Nema pronađenih radnika.</td></tr>';
-  }
-
-  updateWorkerButtons();
 }
 
-function printWorker(i) {
-  const w = workers[i];
-  if (!w) return;
+function playVideo(videoId) {
 
-  // Podatke šaljemo u URL-u jer su obje stranice lokalne i rade u istom folderu.
-  const params = new URLSearchParams();
-  const values = {
-    ime: w.ime,
-    prezime: w.prezime,
-    jmbg: w.jmbg,
-    adresa: w.adresa,
-    opcina: w.opcina
-  };
-  Object.entries(values).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && String(value).trim() !== '') {
-      params.set(key, String(value));
-    }
-  });
-  params.set('autoprint', '1');
-  window.open('./OBRAZAC_JS3100_IZVJESTAJ.html?' + params.toString(), '_blank');
+    document.getElementById("player").src =
+        "https://www.youtube.com/embed/" +
+        encodeURIComponent(videoId) +
+        "?autoplay=1";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
 }
-
-function selectWorker(i) {
-  const w = workers[i];
-  if (!w) return;
-
-  // Sačuvaj izmjene prethodnog radnika prije prelaska.
-  autoSaveCurrent();
-
-  // Očisti stari obrazac.
-  clearFormWithoutSave();
-
-  currentWorkerPosition = filteredWorkerIndexes.indexOf(i);
-
-  const values = {
-    ime:w.ime,
-    prezime:w.prezime,
-    jmbg:w.jmbg,
-    adresa:w.adresa,
-    opcina:w.opcina,
-    telefon:w.telefon
-  };
-
-  Object.entries(values).forEach(([id,value])=>{
-    document.getElementById(id).value = value || '';
-  });
-
-  document.getElementById('formStatus').textContent =
-    'Odabran radnik: '+w.ime+' '+w.prezime;
-
-  // Početno stanje novog radnika.
-  updateSnapshot();
-  updateWorkerButtons();
-}
-
-function moveWorker(direction) {
-  const next = currentWorkerPosition + direction;
-
-  if (next < 0 || next >= filteredWorkerIndexes.length) return;
-
-  selectWorker(filteredWorkerIndexes[next]);
-}
-
-function updateWorkerButtons() {
-  const total = filteredWorkerIndexes.length;
-
-  const prev = document.getElementById('prevWorker');
-  const next = document.getElementById('nextWorker');
-  const position = document.getElementById('workerPosition');
-
-  if (!prev || !next || !position) return;
-
-  prev.disabled = currentWorkerPosition <= 0;
-
-  next.disabled =
-    currentWorkerPosition < 0 ||
-    currentWorkerPosition >= total-1;
-
-  position.textContent =
-    currentWorkerPosition < 0
-      ? 'Pronađeno radnika: '+total
-      : 'Radnik '+(currentWorkerPosition+1)+' od '+total;
-}
-
-function saveRecord(auto = false) {
-  if (!workbook) {
-    if (!auto) alert('Prvo učitaj Excel datoteku.');
-    return;
-  }
-
-  if (auto && formSnapshot() === lastFormSnapshot) return;
-
-  const x = {};
-  fields.forEach(f=>{
-    x[f] = document.getElementById(f).value;
-  });
-
-  if (!x.ime && !x.prezime && !x.jmbg) {
-    if (!auto) alert('Unesi ili odaberi radnika.');
-    return;
-  }
-
-  const row = [
-    new Date().toLocaleString('bs-BA'),
-    x.vrsta,x.ime,x.prezime,x.jmbg,x.adresa,x.opcina,
-    x.telefon,x.osnov,x.datumP,x.datumK,x.radno,
-    x.sprema,x.naziv,x.jib,x.adresaOb,x.napomena
-  ];
-
-  records.push(row);
-
-  workbook.Sheets['Sheet2'] =
-    XLSX.utils.aoa_to_sheet([RECORD_HEADERS,...records]);
-
-  showRecords();
-  updateSnapshot();
-
-  document.getElementById('formStatus').textContent =
-    auto
-      ? 'Izmjene su automatski sačuvane u Sheet2.'
-      : 'Zapis je sačuvan u Sheet2. Preuzmi ažurirani Excel.';
-}
-
-function showRecords() {
-  document.getElementById('records').innerHTML =
-    records.map(r=>`
-      <tr>
-        <td>${safe(r[0])}</td>
-        <td>${safe(r[1])}</td>
-        <td>${safe(r[2]+' '+r[3])}</td>
-        <td>${safe(r[4])}</td>
-        <td>${safe(r[9])}</td>
-        <td>${safe(r[13])}</td>
-      </tr>
-    `).join('');
-}
-
-function clearFormWithoutSave() {
-  fields.forEach(f=>{
-    const el = document.getElementById(f);
-    if (el) el.value = '';
-  });
-
-  document.getElementById('vrsta').value = 'Prijava';
-  updateSnapshot();
-}
-
-function clearForm() {
-  // Prvo sačuvaj eventualne izmjene.
-  autoSaveCurrent();
-
-  clearFormWithoutSave();
-  currentWorkerPosition = -1;
-
-  document.getElementById('formStatus').textContent =
-    'Obrazac je očišćen. Ranije prijave i radnici nisu obrisani.';
-
-  updateWorkerButtons();
-}
-
-function downloadExcel() {
-  if (!workbook) return;
-
-  XLSX.writeFile(
-    workbook,
-    'JS3100E_evidencija_azurirano.xlsx'
-  );
-
-  document.getElementById('status').textContent =
-    'Ažurirani Excel je preuzet. Sačuvaj ga na računaru.';
-}
-
-function downloadTemplate() {
-  const wb = XLSX.utils.book_new();
-
-  const s1 = XLSX.utils.aoa_to_sheet([
-    ['Ime','Prezime','JMBG','Adresa','Općina','Telefon'],
-    ['Primjer','Radnik','0000000000000','Primjer adresa','Primjer općina','']
-  ]);
-
-  const s2 = XLSX.utils.aoa_to_sheet([RECORD_HEADERS]);
-
-  XLSX.utils.book_append_sheet(wb,s1,'Sheet1');
-  XLSX.utils.book_append_sheet(wb,s2,'Sheet2');
-
-  XLSX.writeFile(wb,'JS3100E_predlozak.xlsx');
-}
-
-// Početno stanje obrasca.
-updateSnapshot();
 
 </script>
+
 </body>
 </html>
-
-
